@@ -13,7 +13,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
-#[Route('/api/eventos')]
+use const App\Constants\API_BASE;
+
+#[Route(API_BASE . 'eventos')]
 final class EventoController extends AbstractApiController
 {
     public function __construct(
@@ -25,7 +27,7 @@ final class EventoController extends AbstractApiController
     ) {
     }
 
-    #[Route('', name: 'api_eventos_list', methods: ['GET'])]
+    #[Route(API_BASE . '', name: 'api_eventos_list', methods: ['GET'])]
     public function list(Request $request): JsonResponse
     {
         $errores = [];
@@ -81,7 +83,7 @@ final class EventoController extends AbstractApiController
         ], JsonResponse::HTTP_OK);
     }
 
-    #[Route('/{id}', name: 'api_eventos_get', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[Route(API_BASE . '{id}', name: 'api_eventos_get', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function show(int $id): JsonResponse
     {
         $evento = $this->eventos->find($id);
@@ -93,7 +95,7 @@ final class EventoController extends AbstractApiController
         return $this->json($this->eventoToArray($evento), JsonResponse::HTTP_OK);
     }
 
-    #[Route('', name: 'api_eventos_create', methods: ['POST'])]
+    #[Route(API_BASE . '', name: 'api_eventos_create', methods: ['POST'])]
     public function store(Request $request): JsonResponse
     {
         $datos = $this->jsonBody($request);
@@ -129,19 +131,19 @@ final class EventoController extends AbstractApiController
         );
     }
 
-    #[Route('/{id}', name: 'api_eventos_update', requirements: ['id' => '\d+'], methods: ['PUT'])]
+    #[Route(API_BASE . '{id}', name: 'api_eventos_update', requirements: ['id' => '\d+'], methods: ['PUT'])]
     public function update(int $id, Request $request): JsonResponse
     {
         return $this->actualizar($id, $request, false);
     }
 
-    #[Route('/{id}', name: 'api_eventos_patch', requirements: ['id' => '\d+'], methods: ['PATCH'])]
+    #[Route(API_BASE . '{id}', name: 'api_eventos_patch', requirements: ['id' => '\d+'], methods: ['PATCH'])]
     public function patch(int $id, Request $request): JsonResponse
     {
         return $this->actualizar($id, $request, true);
     }
 
-    #[Route('/{id}', name: 'api_eventos_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    #[Route(API_BASE . '{id}', name: 'api_eventos_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
     public function destroy(int $id): Response
     {
         $evento = $this->eventos->find($id);

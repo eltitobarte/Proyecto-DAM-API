@@ -9,7 +9,9 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/api')]
+use const App\Constants\API_BASE;
+
+#[Route(API_BASE . '')]
 final class TutorLegalController extends AbstractApiController
 {
     public function __construct(
@@ -18,8 +20,8 @@ final class TutorLegalController extends AbstractApiController
     ) {
     }
 
-    #[Route('/tutor_legal/{id}/alumnos', name: 'api_tutor_legal_alumnos', requirements: ['id' => '\d+'], methods: ['GET'])]
-    #[Route('/tutor_legals/{id}/alumnos', name: 'api_tutor_legals_alumnos', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[Route(API_BASE . 'tutor_legal/{id}/alumnos', name: 'api_tutor_legal_alumnos', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[Route(API_BASE . 'tutor_legals/{id}/alumnos', name: 'api_tutor_legals_alumnos', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function alumnos(int $id, Request $request): JsonResponse
     {
         $tutor = $this->tutores->find($id);

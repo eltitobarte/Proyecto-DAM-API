@@ -13,7 +13,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
-#[Route('/api/alumnos')]
+use const App\Constants\API_BASE;
+
+#[Route(API_BASE . 'alumnos')]
 final class AlumnoController extends AbstractApiController
 {
     private const CAMPOS_ACTUALIZABLES = [
@@ -36,7 +38,7 @@ final class AlumnoController extends AbstractApiController
     ) {
     }
 
-    #[Route('/{id}', name: 'api_alumnos_patch', requirements: ['id' => '\d+'], methods: ['PATCH'])]
+    #[Route(API_BASE . '{id}', name: 'api_alumnos_patch', requirements: ['id' => '\d+'], methods: ['PATCH'])]
     public function update(int $id, Request $request): JsonResponse
     {
         $alumno = $this->alumnos->find($id);

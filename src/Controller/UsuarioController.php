@@ -14,7 +14,9 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
-#[Route('/api/usuarios')]
+use const App\Constants\API_BASE;
+
+#[Route(API_BASE . 'usuarios')]
 final class UsuarioController extends AbstractApiController
 {
     public function __construct(
@@ -26,7 +28,7 @@ final class UsuarioController extends AbstractApiController
     ) {
     }
 
-    #[Route('/{id}', name: 'api_usuarios_get', requirements: ['id' => '\d+'], methods: ['GET'])]
+    #[Route(API_BASE . '{id}', name: 'api_usuarios_get', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function show(int $id): JsonResponse
     {
         $usuario = $this->usuarios->find($id);
@@ -38,7 +40,7 @@ final class UsuarioController extends AbstractApiController
         return $this->json($this->usuarioToArray($usuario), JsonResponse::HTTP_OK);
     }
 
-    #[Route('/{id}', name: 'api_usuarios_patch', requirements: ['id' => '\d+'], methods: ['PATCH'])]
+    #[Route(API_BASE . '{id}', name: 'api_usuarios_patch', requirements: ['id' => '\d+'], methods: ['PATCH'])]
     public function update(int $id, Request $request): JsonResponse
     {
         $usuario = $this->usuarios->find($id);
