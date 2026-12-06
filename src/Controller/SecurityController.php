@@ -14,7 +14,7 @@ use const App\Constants\API_BASE;
 
 final class SecurityController extends AbstractController
 {
-    #[Route(API_BASE . 'login', name: 'api_login', methods: ['POST'])]
+    #[Route('/API_BASE/login', name: 'api_login', methods: ['POST'])]
     public function login(
         Request $request,
         UsuariosRepository $usuariosRepository,

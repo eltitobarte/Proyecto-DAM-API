@@ -9,6 +9,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
+use App\Repository\ComidaRepository;
 use App\State\ComidaProcessor;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\Collection;

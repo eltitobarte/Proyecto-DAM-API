@@ -9,9 +9,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 
-use const App\Constants\API_BASE;
-
-#[Route(API_BASE . '')]
+#[Route('/API_BASE')]
 final class TutorLegalController extends AbstractApiController
 {
     public function __construct(
