@@ -35,7 +35,7 @@ final class PasswordResetController extends AbstractApiController
     ) {
     }
 
-    #[Route('/forgot', name: 'api_password_forgot', methods: ['POST'])]
+    #[Route(API_BASE . 'forgot', name: 'api_password_forgot', methods: ['POST'])]
     public function forgot(Request $request): JsonResponse
     {
         $datos = $this->jsonBody($request);
@@ -101,7 +101,7 @@ final class PasswordResetController extends AbstractApiController
         return $this->json($respuesta, JsonResponse::HTTP_OK);
     }
 
-    #[Route('/reset/{token}', name: 'api_password_reset_check', methods: ['GET'])]
+    #[Route(API_BASE . 'reset/{token}', name: 'api_password_reset_check', methods: ['GET'])]
     public function check(string $token): JsonResponse
     {
         $registro = $this->tokens->findVigentePorToken($token);
@@ -120,7 +120,7 @@ final class PasswordResetController extends AbstractApiController
         ], JsonResponse::HTTP_OK);
     }
 
-    #[Route('/reset', name: 'api_password_reset', methods: ['POST'])]
+    #[Route(API_BASE . 'reset', name: 'api_password_reset', methods: ['POST'])]
     public function reset(Request $request): JsonResponse
     {
         $datos = $this->jsonBody($request);
