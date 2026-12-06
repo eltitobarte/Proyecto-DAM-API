@@ -4,71 +4,77 @@ namespace App\Tests\Integration;
 
 use App\Entity\Alumnos;
 use App\Entity\Aula;
-use App\Entity\Comida;
-use App\Entity\RegistroDiario;
 use App\Entity\TutorLegal;
+use App\Tests\Integration\Traits\RequiereEsquemaTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 class AlumnosRepositoryIntegrationTest extends KernelTestCase
 {
-    private ?EntityManagerInterface $entityManager;
+    use RequiereEsquemaTrait;
+
+    private ?EntityManagerInterface $entityManager = null;
+    private ?Aula $aula = null;
+    private ?TutorLegal $tutor = null;
+    private ?Alumnos $alumno = null;
 
     protected function setUp(): void
     {
-        $kernel = self::bootKernel();
-        $this->entityManager = $kernel->getContainer()
-            ->get('doctrine')
-            ->getManager();
+        self::bootKernel();
+        $this->entityManager = self::getContainer()->get('doctrine')->getManager();
+        $this->exigirTabla($this->entityManager, 'alumnos');
     }
 
     public function testPersistAndRelationalIntegrity(): void
     {
+        $sufijo = $this->sufijoUnico();
+        $nombreAula = 'Aula Cuna '.$sufijo;
+
         // 1. Crear y rellenar las entidades relacionadas obligatorias
-        $aula = new Aula();
-        $aula->setAulaNombre('Aula Cuna'); // Asegúrate de usar el método setter correcto de Aula
+        $this->aula = (new Aula())
+            ->setAulaNombre($nombreAula)
+            ->setCapacidadMaxima(20);
 
-        $tutor = new TutorLegal();
-        $tutor->setNombre('María'); // Rellena los campos obligatorios de TutorLegal
-        $tutor->setApellidos('López Pérez');
+        $this->tutor = (new TutorLegal())
+            ->setNombre('María')
+            ->setApellidos('López Pérez')
+            ->setCorreoElectronico('tutor.'.$sufijo.'@guarderia.test')
+            ->setContrasenya('contrasenya-de-prueba');
 
-        $registro = new RegistroDiario();$registro = new RegistroDiario();
-        $registro->setFecha(new \DateTime()); // Asegura que RegistroDiario cumpla con la restricción NOT NULL
+        // 2. Crear el alumno asignando todos sus campos y relaciones obligatorias
+        $this->alumno = (new Alumnos())
+            ->setNombre('Carlos')
+            ->setApellidos('Gómez Pérez')
+            ->setFechaNacimiento(new \DateTime('2023-05-10'))
+            ->setActivo(true)
+            ->setAulaCodigo($this->aula)
+            ->setTutorLegalCodigo($this->tutor);
 
-        $comida = new Comida();
-        $comida->setFecha(new \DateTime());
-
-        // Persistimos las relaciones primero si no tienen cascada automática
-        $this->entityManager->persist($aula);
-        $this->entityManager->persist($tutor);
-        $this->entityManager->persist($registro);
-        $this->entityManager->persist($comida);
-
-        // 2. Crear la entidad Alumnos asignando todos sus campos y relaciones
-        $alumno = new Alumnos();
-        $alumno->setNombre('Carlos');
-        $alumno->setApellidos('Gómez Pérez');
-        $alumno->setFechaNacimiento(new \DateTime('2023-05-10'));
-        $alumno->setAulaCodigo($aula);
-        $alumno->setTutorLegalCodigo($tutor);
-        $alumno->setTiene($registro);
-        $alumno->setRecibe($comida);
-
-        $this->entityManager->persist($alumno);
+        $this->entityManager->persist($this->aula);
+        $this->entityManager->persist($this->tutor);
+        $this->entityManager->persist($this->alumno);
         $this->entityManager->flush();
 
         // 3. Consultar a través del repositorio de Doctrine
         $repository = $this->entityManager->getRepository(Alumnos::class);
-        $result = $repository->findOneBy(['nombre' => 'Carlos']);
+        $result = $repository->find($this->alumno->getId());
 
         // 4. Aserciones de persistencia e integridad referencial
         self::assertNotNull($result);
-        self::assertEquals('Gómez Pérez', $result->getApellidos());
-        self::assertEquals('Aula Cuna', $result->getAulaCodigo()->getAulaNombre());
+        self::assertSame('Carlos', $result->getNombre());
+        self::assertSame('Gómez Pérez', $result->getApellidos());
+        self::assertTrue($result->isActivo());
+        self::assertSame($nombreAula, $result->getAulaCodigo()->getAulaNombre());
+        self::assertSame($this->tutor->getId(), $result->getTutorLegalCodigo()->getId());
     }
 
     protected function tearDown(): void
     {
+        if (null !== $this->entityManager) {
+            // El alumno debe eliminarse antes que su aula y su tutor (claves foráneas).
+            $this->limpiarEntidades($this->entityManager, [$this->alumno, $this->tutor, $this->aula]);
+        }
+
         parent::tearDown();
         $this->entityManager = null;
     }

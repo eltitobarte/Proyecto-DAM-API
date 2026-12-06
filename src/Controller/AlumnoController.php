@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
-#[Route('/api/alumnos')]
+#[Route('/API_BASE/alumnos')]
 final class AlumnoController extends AbstractApiController
 {
     private const CAMPOS_ACTUALIZABLES = [

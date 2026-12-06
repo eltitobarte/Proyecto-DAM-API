@@ -14,7 +14,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
-#[Route('/api/usuarios')]
+#[Route('/API_BASE/usuarios')]
 final class UsuarioController extends AbstractApiController
 {
     public function __construct(
