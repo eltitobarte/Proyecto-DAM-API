@@ -13,9 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
-use const App\Constants\API_BASE;
-
-#[Route(API_BASE . 'eventos')]
+#[Route('/API_BASE/eventos')]
 final class EventoController extends AbstractApiController
 {
     public function __construct(

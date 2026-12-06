@@ -7,7 +7,7 @@ use App\Repository\ChatRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\Collection;
-
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ChatRepository::class)]
 #[ApiResource]
@@ -20,17 +20,24 @@ class Chat
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'El remitente del mensaje es obligatorio.')]
     private ?Usuarios $remitente = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'El destinatario del mensaje es obligatorio.')]
     private ?Usuarios $destinatario = null;
 
     #[ORM\Column(type: Types::TEXT)]
+    #[Assert\NotBlank(message: 'El mensaje es obligatorio.', normalizer: 'trim')]
+    #[Assert\Length(max: 2000, maxMessage: 'El mensaje no puede superar los {{ limit }} caracteres.')]
     private ?string $mensaje = null;
 
     #[ORM\Column]
     private ?\DateTimeImmutable $fechaEnvio = null;
+
+    #[ORM\Column]
+    private bool $leida = false;
 
     public function __construct()
     {
@@ -83,6 +90,17 @@ class Chat
     public function setFechaEnvio(\DateTimeImmutable $fechaEnvio): static
     {
         $this->fechaEnvio = $fechaEnvio;
+        return $this;
+    }
+
+    public function isLeida(): bool
+    {
+        return $this->leida;
+    }
+
+    public function setLeida(bool $leida): static
+    {
+        $this->leida = $leida;
         return $this;
     }
 }

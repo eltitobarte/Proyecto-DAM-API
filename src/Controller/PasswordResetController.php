@@ -17,9 +17,7 @@ use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
-use const App\Constants\API_BASE;
-
-#[Route(API_BASE . 'password')]
+#[Route('/API_BASE/password')]
 final class PasswordResetController extends AbstractApiController
 {
     public function __construct(
