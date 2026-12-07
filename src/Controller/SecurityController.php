@@ -10,6 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
+use const App\Constants\API_BASE;
+
 final class SecurityController extends AbstractController
 {
     #[Route('/API_BASE/login', name: 'api_login', methods: ['POST'])]
