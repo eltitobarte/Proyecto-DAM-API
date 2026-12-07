@@ -23,6 +23,8 @@ class AlumnosRepositoryIntegrationTest extends KernelTestCase
         self::bootKernel();
         $this->entityManager = self::getContainer()->get('doctrine')->getManager();
         $this->exigirTabla($this->entityManager, 'alumnos');
+        $this->exigirColumna($this->entityManager, 'alumnos', 'tarjeta_sanitaria');
+        $this->exigirColumna($this->entityManager, 'alumnos', 'telefono_pediatra');
     }
 
     public function testPersistAndRelationalIntegrity(): void
@@ -47,6 +49,8 @@ class AlumnosRepositoryIntegrationTest extends KernelTestCase
             ->setApellidos('Gómez Pérez')
             ->setFechaNacimiento(new \DateTime('2023-05-10'))
             ->setActivo(true)
+            ->setTarjetaSanitaria(12345678)
+            ->setTelefonoPediatra('600112233')
             ->setAulaCodigo($this->aula)
             ->setTutorLegalCodigo($this->tutor);
 
@@ -64,6 +68,8 @@ class AlumnosRepositoryIntegrationTest extends KernelTestCase
         self::assertSame('Carlos', $result->getNombre());
         self::assertSame('Gómez Pérez', $result->getApellidos());
         self::assertTrue($result->isActivo());
+        self::assertSame(12345678, $result->getTarjetaSanitaria());
+        self::assertSame('600112233', $result->getTelefonoPediatra());
         self::assertSame($nombreAula, $result->getAulaCodigo()->getAulaNombre());
         self::assertSame($this->tutor->getId(), $result->getTutorLegalCodigo()->getId());
     }

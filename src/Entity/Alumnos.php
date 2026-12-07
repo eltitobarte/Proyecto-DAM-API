@@ -47,6 +47,14 @@ class Alumnos
     #[ORM\Column]
     private bool $activo = true;
 
+    #[ORM\Column(nullable: true)]
+    #[Assert\PositiveOrZero(message: 'La tarjeta sanitaria debe ser un número positivo.')]
+    private ?int $tarjetaSanitaria = null;
+
+    #[ORM\Column(length: 24, nullable: true)]
+    #[Assert\Length(max: 24, maxMessage: 'El teléfono del pediatra no puede superar los {{ limit }} caracteres.')]
+    private ?string $telefonoPediatra = null;
+
     #[ORM\ManyToOne(inversedBy: 'pertenece')]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotNull(message: 'El aula del alumno es obligatoria.')]
@@ -135,6 +143,28 @@ class Alumnos
     public function setActivo(bool $activo): static
     {
         $this->activo = $activo;
+        return $this;
+    }
+
+    public function getTarjetaSanitaria(): ?int
+    {
+        return $this->tarjetaSanitaria;
+    }
+
+    public function setTarjetaSanitaria(?int $tarjetaSanitaria): static
+    {
+        $this->tarjetaSanitaria = $tarjetaSanitaria;
+        return $this;
+    }
+
+    public function getTelefonoPediatra(): ?string
+    {
+        return $this->telefonoPediatra;
+    }
+
+    public function setTelefonoPediatra(?string $telefonoPediatra): static
+    {
+        $this->telefonoPediatra = $telefonoPediatra;
         return $this;
     }
 

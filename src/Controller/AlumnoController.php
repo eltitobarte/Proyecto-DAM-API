@@ -25,6 +25,10 @@ final class AlumnoController extends AbstractApiController
         'tutorLegalCodigo',
         'tutorLegal',
         'activo',
+        'tarjetaSanitaria',
+        'tarjeta_sanitaria',
+        'telefonoPediatra',
+        'telefono_pediatra',
     ];
 
     public function __construct(
@@ -65,6 +69,10 @@ final class AlumnoController extends AbstractApiController
         $nuevoActivo = null;
         $nuevaAula = null;
         $nuevoTutor = null;
+        $nuevaTarjetaSanitaria = null;
+        $nuevoTelefonoPediatra = null;
+        $actualizarTarjetaSanitaria = false;
+        $actualizarTelefonoPediatra = false;
 
         foreach (['nombre', 'apellidos'] as $campo) {
             if (!array_key_exists($campo, $datos)) {
@@ -109,6 +117,47 @@ final class AlumnoController extends AbstractApiController
                 $errores['activo'][] = 'El campo activo debe ser un valor booleano.';
             } else {
                 $nuevoActivo = $activo;
+            }
+        }
+
+        if (array_key_exists('tarjetaSanitaria', $datos) || array_key_exists('tarjeta_sanitaria', $datos)) {
+            $valor = $datos['tarjetaSanitaria'] ?? $datos['tarjeta_sanitaria'];
+
+            if ($valor === null) {
+                $actualizarTarjetaSanitaria = true;
+                $nuevaTarjetaSanitaria = null;
+            } elseif (\is_int($valor)) {
+                $actualizarTarjetaSanitaria = true;
+                $nuevaTarjetaSanitaria = $valor;
+            } elseif (\is_string($valor) && ctype_digit(trim($valor))) {
+                $actualizarTarjetaSanitaria = true;
+                $nuevaTarjetaSanitaria = (int) trim($valor);
+            } else {
+                $errores['tarjetaSanitaria'][] = 'La tarjeta sanitaria debe ser un número entero.';
+            }
+
+            if ($actualizarTarjetaSanitaria && $nuevaTarjetaSanitaria !== null && $nuevaTarjetaSanitaria < 0) {
+                $errores['tarjetaSanitaria'][] = 'La tarjeta sanitaria debe ser un número positivo.';
+            }
+        }
+
+        if (array_key_exists('telefonoPediatra', $datos) || array_key_exists('telefono_pediatra', $datos)) {
+            $valor = $datos['telefonoPediatra'] ?? $datos['telefono_pediatra'];
+
+            if ($valor === null) {
+                $actualizarTelefonoPediatra = true;
+                $nuevoTelefonoPediatra = null;
+            } elseif (\is_string($valor)) {
+                $textoTelefono = trim($valor);
+
+                if (mb_strlen($textoTelefono) > 24) {
+                    $errores['telefonoPediatra'][] = 'El teléfono del pediatra no puede superar los 24 caracteres.';
+                } else {
+                    $actualizarTelefonoPediatra = true;
+                    $nuevoTelefonoPediatra = $textoTelefono === '' ? null : $textoTelefono;
+                }
+            } else {
+                $errores['telefonoPediatra'][] = 'El teléfono del pediatra debe ser un texto.';
             }
         }
 
@@ -180,6 +229,14 @@ final class AlumnoController extends AbstractApiController
 
         if ($nuevoTutor !== null) {
             $alumno->setTutorLegalCodigo($nuevoTutor);
+        }
+
+        if ($actualizarTarjetaSanitaria) {
+            $alumno->setTarjetaSanitaria($nuevaTarjetaSanitaria);
+        }
+
+        if ($actualizarTelefonoPediatra) {
+            $alumno->setTelefonoPediatra($nuevoTelefonoPediatra);
         }
 
         $violaciones = $this->validator->validate($alumno);
@@ -259,6 +316,8 @@ final class AlumnoController extends AbstractApiController
             'apellidos' => $alumno->getApellidos(),
             'fechaNacimiento' => $alumno->getFechaNacimiento()?->format('Y-m-d'),
             'activo' => $alumno->isActivo(),
+            'tarjetaSanitaria' => $alumno->getTarjetaSanitaria(),
+            'telefonoPediatra' => $alumno->getTelefonoPediatra(),
             'aula' => $aula !== null ? [
                 'id' => $aula->getId(),
                 'aulaNombre' => $aula->getAulaNombre(),

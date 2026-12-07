@@ -48,6 +48,24 @@ final class UsuarioController extends AbstractApiController
         }
 
         $datos = $this->jsonBody($request);
+
+        // --- Verificación de identidad: se exige la contraseña actual antes de
+        // permitir cualquier cambio sobre el usuario. ---
+        $contrasenyaActual = $datos['contrasenyaActual'] ?? $datos['currentPassword'] ?? null;
+
+        if (!\is_string($contrasenyaActual) || trim($contrasenyaActual) === '') {
+            return $this->respuestaErrores([
+                'contrasenyaActual' => ['Debes indicar tu contraseña actual para modificar tus datos.'],
+            ]);
+        }
+
+        if (!$this->passwordHasher->isPasswordValid($usuario, $contrasenyaActual)) {
+            return $this->json(
+                ['message' => 'La contraseña actual no es correcta.'],
+                JsonResponse::HTTP_UNAUTHORIZED
+            );
+        }
+
         $errores = [];
         $cambios = false;
 
