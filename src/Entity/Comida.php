@@ -9,11 +9,13 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
+use ApiPlatform\Metadata\ApiFilter;
 use App\Repository\ComidaRepository;
 use App\State\ComidaProcessor;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
+use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 
 #[ORM\Entity(repositoryClass: ComidaRepository::class)]
 #[ApiResource(operations: [
@@ -24,6 +26,7 @@ use Doctrine\DBAL\Types\Types;
     new Patch(processor: ComidaProcessor::class),
     new Delete(),
 ])]
+#[ApiFilter(SearchFilter::class, properties: ['alumno' => 'exact'])]
 class Comida
 
 {

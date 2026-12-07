@@ -22,8 +22,10 @@ use Symfony\Component\Validator\Constraints as Assert;
 ])]
 abstract class Usuarios implements UserInterface, PasswordAuthenticatedUserInterface
 {
+    private const ID_MINIMO = 1_000_000_000;
+    private const ID_MAXIMO = 2_147_483_000;
+
     #[ORM\Id]
-    #[ORM\GeneratedValue]
     #[ORM\Column]
     protected ?int $id = null;
 
@@ -46,6 +48,10 @@ abstract class Usuarios implements UserInterface, PasswordAuthenticatedUserInter
     public function __construct()
     {
         $this->telefonos = new ArrayCollection();
+
+        // Los identificadores se asignan de forma aleatoria para que no sean
+        // valores consecutivos y no se puedan deducir unos de otros.
+        $this->id ??= random_int(self::ID_MINIMO, self::ID_MAXIMO);
     }
 
     public function getId(): ?int
