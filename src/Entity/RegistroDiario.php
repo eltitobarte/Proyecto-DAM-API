@@ -19,6 +19,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
+#[ApiFilter(SearchFilter::class, properties: ['alumno' => 'exact'])]
 #[ORM\Entity(repositoryClass: RegistroDiarioRepository::class)]
 #[ApiResource(operations: [
     new GetCollection(),
